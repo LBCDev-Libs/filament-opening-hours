@@ -1,0 +1,53 @@
+name: Tests
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  tests:
+    runs-on: ubuntu-latest
+    name: PHP ${{ matrix.php }} / Laravel ${{ matrix.laravel }} / Filament ${{ matrix.filament }}
+    strategy:
+      fail-fast: false
+      matrix:
+        php: ['8.2', '8.3', '8.4']
+        laravel: ['12', '13']
+        filament: ["4", "5"]
+        exclude:
+          - php: '8.2'
+            laravel: '13'
+        include:
+          - laravel: '12'
+            testbench: '^10'
+          - laravel: '13'
+            testbench: '^11'
+    steps:
+      - uses: actions/checkout@v4
+      - uses: shivammathur/setup-php@v2
+        with:
+          php-version: ${{ matrix.php }}
+          extensions: intl, mbstring, pdo_sqlite, zip
+          coverage: none
+      - run: composer require --dev --no-update "orchestra/testbench:${{ matrix.testbench }}" "laravel/framework:^${{ matrix.laravel }}.0"
+      - run: composer require --no-update "filament/filament:^${{ matrix.filament }}.0"
+      - run: composer update --prefer-dist --no-interaction
+      - run: vendor/bin/phpunit
+
+  lint:
+    name: Lint
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: shivammathur/setup-php@v2
+        with:
+          php-version: '8.4'
+          extensions: intl, mbstring, zip
+          coverage: none
+      - run: composer update --prefer-dist --no-interaction
+      - run: vendor/bin/pint --test

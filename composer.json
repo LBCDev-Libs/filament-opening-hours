@@ -1,0 +1,41 @@
+{
+    "name": "lbcdev/filament-opening-hours",
+    "description": "Editor de horarios de apertura para Filament: semana, excepciones por fecha y columnas de estado, sobre lbcdev/laravel-opening-hours.",
+    "keywords": ["laravel", "filament", "opening-hours", "schedule", "lbcdev"],
+    "license": "MIT",
+    "type": "library",
+    "authors": [
+        { "name": "LBCDev", "homepage": "https://github.com/LBCDev-Libs" }
+    ],
+    "repositories": [
+        { "type": "vcs", "url": "https://github.com/LBCDev-Libs/schedule-core" },
+        { "type": "vcs", "url": "https://github.com/LBCDev-Libs/laravel-opening-hours" }
+    ],
+    "require": {
+        "php": "^8.2",
+        "filament/filament": "^4.0 || ^5.0",
+        "illuminate/contracts": "^12.0 || ^13.0",
+        "lbcdev/schedule-core": "^0.1",
+        "lbcdev/laravel-opening-hours": "^0.1"
+    },
+    "require-dev": {
+        "laravel/pint": "^1.18",
+        "orchestra/testbench": "^10.0 || ^11.0",
+        "phpunit/phpunit": "^11.5 || ^12.0"
+    },
+    "autoload": {
+        "psr-4": { "LBCDev\\FilamentOpeningHours\\": "src/" }
+    },
+    "autoload-dev": {
+        "psr-4": { "LBCDev\\FilamentOpeningHours\\Tests\\": "tests/" }
+    },
+    "extra": {
+        "laravel": {
+            "providers": ["LBCDev\\FilamentOpeningHours\\FilamentOpeningHoursServiceProvider"]
+        }
+    },
+    "scripts": { "test": "phpunit", "lint": "pint --test" },
+    "config": { "sort-packages": true },
+    "minimum-stability": "stable",
+    "prefer-stable": true
+}
