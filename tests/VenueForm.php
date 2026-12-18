@@ -26,7 +26,7 @@ class VenueForm extends Component implements HasActions, HasSchemas
 
     public function mount(?Venue $venue = null): void
     {
-        $this->venue = $venue;
+        $this->venue = $venue?->exists ? $venue : null;
         $this->form->fill($venue?->attributesToArray());
     }
 
