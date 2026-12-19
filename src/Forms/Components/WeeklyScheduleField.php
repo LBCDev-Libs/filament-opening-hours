@@ -40,7 +40,15 @@ class WeeklyScheduleField extends Field
             });
     }
 
-    private static function parseWeek(mixed $state): WeeklySchedule
+    public function embedded(): static
+    {
+        return $this->afterStateHydrated(null)
+            ->saveRelationshipsUsing(null)
+            ->default((new WeeklySchedule)->toArray())
+            ->columnSpanFull();
+    }
+
+    public static function parseWeek(mixed $state): WeeklySchedule
     {
         if (! is_array($state) || count($state) !== 7) {
             throw new InvalidScheduleException('invalid_schedule', 'Expected seven days.');

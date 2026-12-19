@@ -22,12 +22,18 @@ class VenueForm extends Component implements HasActions, HasSchemas
 
     public ?bool $collapsed = null;
 
+    public bool $calendar = true;
+
+    public bool $periods = true;
+
     public array $data = [];
 
     public array $attributesToSave = [];
 
-    public function mount(?Venue $venue = null, ?bool $collapsed = null): void
+    public function mount(?Venue $venue = null, ?bool $collapsed = null, bool $calendar = true, bool $periods = true): void
     {
+        $this->calendar = $calendar;
+        $this->periods = $periods;
         $this->collapsed = $collapsed;
         $this->venue = $venue?->exists ? $venue : null;
         $this->form->fill($venue?->attributesToArray());
@@ -37,7 +43,7 @@ class VenueForm extends Component implements HasActions, HasSchemas
     {
         return $schema->model($this->venue ?? Venue::class)
             ->statePath('data')
-            ->components([OpeningHoursSection::make(collapsed: $this->collapsed)]);
+            ->components([OpeningHoursSection::make(collapsed: $this->collapsed, calendar: $this->calendar, periods: $this->periods)]);
     }
 
     public function infolist(Schema $schema): Schema
