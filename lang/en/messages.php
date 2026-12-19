@@ -9,7 +9,7 @@ return [
     'from' => 'From',
     'until' => 'Until',
     'midnight' => 'Use 00:00 to close at the end of the day.',
-    'add_range' => 'Add range',
+    'add_range' => 'Range',
     'add_exception' => 'Add exception',
     'date' => 'Date',
     'reason' => 'Reason',
@@ -19,9 +19,11 @@ return [
     'empty' => 'No schedule',
     'types' => [
         'closed' => 'Closed',
-        'all_day' => 'Open 24 hours',
+        'all_day' => '24 h',
         'custom' => 'Time ranges',
     ],
+    'short_days' => [1 => 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat', 'Sun'],
+    'copy_day' => 'Copy hours for :day',
     'copy' => [
         'weekdays' => 'Copy to weekdays',
         'weekend' => 'Copy to weekend',

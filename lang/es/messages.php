@@ -9,7 +9,7 @@ return [
     'from' => 'De',
     'until' => 'Hasta',
     'midnight' => 'Usa 00:00 para cerrar a las 24:00.',
-    'add_range' => 'Añadir franja',
+    'add_range' => 'Franja',
     'add_exception' => 'Añadir excepción',
     'date' => 'Fecha',
     'reason' => 'Motivo',
@@ -19,9 +19,11 @@ return [
     'empty' => 'Sin horario',
     'types' => [
         'closed' => 'Cerrado',
-        'all_day' => 'Abierto 24 h',
+        'all_day' => '24 h',
         'custom' => 'Franjas',
     ],
+    'short_days' => [1 => 'Lun', 'Mar', 'Mié', 'Jue', 'Vie', 'Sáb', 'Dom'],
+    'copy_day' => 'Copiar horario de :day',
     'copy' => [
         'weekdays' => 'Copiar a laborables',
         'weekend' => 'Copiar al fin de semana',

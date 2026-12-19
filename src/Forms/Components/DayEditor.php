@@ -5,11 +5,14 @@ declare(strict_types=1);
 namespace LBCDev\FilamentOpeningHours\Forms\Components;
 
 use Closure;
+use Filament\Actions\Action;
 use Filament\Forms\Components\Repeater;
 use Filament\Forms\Components\TimePicker;
 use Filament\Forms\Components\ToggleButtons;
 use Filament\Schemas\Components\Utilities\Get;
 use Filament\Schemas\Components\Utilities\Set;
+use Filament\Support\Enums\Size;
+use Filament\Support\Icons\Heroicon;
 use LBCDev\ScheduleCore\Exceptions\InvalidScheduleException;
 
 /** @internal */
@@ -17,33 +20,48 @@ final class DayEditor
 {
     public static function fields(): array
     {
+        $type = ToggleButtons::make('type')
+            ->label(__('filament-opening-hours::messages.type'))
+            ->hiddenLabel()
+            ->options(__('filament-opening-hours::messages.types'))
+            ->default('closed')
+            ->required()
+            ->inline()
+            ->grouped()
+            ->live()
+            ->afterStateUpdated(static function (Set $set, ?string $state): void {
+                if ($state !== 'custom') {
+                    $set('ranges', []);
+                }
+            });
+
+        if (method_exists($type, 'size')) {
+            $type->size(Size::Small);
+        }
+
         return [
-            ToggleButtons::make('type')
-                ->label(__('filament-opening-hours::messages.type'))
-                ->options(__('filament-opening-hours::messages.types'))
-                ->default('closed')
-                ->required()
-                ->inline()
-                ->live()
-                ->afterStateUpdated(static function (Set $set, ?string $state): void {
-                    if ($state !== 'custom') {
-                        $set('ranges', []);
-                    }
-                }),
+            $type,
             Repeater::make('ranges')
+                ->view('filament-opening-hours::compact-repeater', ['inlineItems' => true])
                 ->label(__('filament-opening-hours::messages.ranges'))
+                ->hiddenLabel()
+                ->grow()
                 ->visible(static fn (Get $get): bool => $get('type') === 'custom')
                 ->defaultItems(0)
                 ->reorderable(false)
                 ->addActionLabel(__('filament-opening-hours::messages.add_range'))
-                ->columns(2)
+                ->addAction(static fn (Action $action): Action => $action->link()->icon(Heroicon::Plus))
+                ->deleteAction(static fn (Action $action): Action => $action->icon(Heroicon::XMark))
                 ->schema([
                     TimePicker::make('0')
                         ->label(__('filament-opening-hours::messages.from'))
+                        ->hiddenLabel()
                         ->native()->seconds(false)->format('H:i')->required(),
                     TimePicker::make('1')
                         ->label(__('filament-opening-hours::messages.until'))
-                        ->helperText(__('filament-opening-hours::messages.midnight'))
+                        ->hiddenLabel()
+                        ->prefix('–')
+                        ->extraInputAttributes(['title' => __('filament-opening-hours::messages.midnight')])
                         ->native()->seconds(false)->format('H:i')->required(),
                 ]),
         ];

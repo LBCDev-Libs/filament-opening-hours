@@ -72,6 +72,8 @@ public static function infolist(Schema $schema): Schema
 
 La carga anticipada de **ambas relaciones** evita consultas N+1 al evaluar el estado de cada fila. La insignia muestra «Sin horario» cuando la semana está vacía. La ficha combina el resumen semanal con el resultado de `isOpenNow()`, que respeta la excepción de la fecha local y la política `opening-hours.when_no_schedule` (por defecto, abierto). Por eso una semana con los siete días cerrados puede mostrar «Sin horario · Abierto ahora». Configura esa política como `closed` si la ausencia de horario debe impedir la apertura.
 
+El editor muestra una fila compacta por día o excepción. Si ya hay horario, la sección se inicia colapsada con el resumen semanal. Usa `OpeningHoursSection::make(collapsed: false)` para abrirla siempre o `true` para colapsarla.
+
 ### Campos independientes
 
 ```php

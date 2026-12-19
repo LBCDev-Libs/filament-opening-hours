@@ -1,3 +1,3 @@
 <x-dynamic-component :component="$getFieldWrapperView()" :field="$field">
-    {{ $getChildSchema() }}
+    {{ $getChildSchema()->extraAttributes(['style' => 'row-gap: .625rem']) }}
 </x-dynamic-component>

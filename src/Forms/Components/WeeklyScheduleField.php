@@ -5,9 +5,12 @@ declare(strict_types=1);
 namespace LBCDev\FilamentOpeningHours\Forms\Components;
 
 use Filament\Actions\Action;
+use Filament\Actions\ActionGroup;
 use Filament\Forms\Components\Field;
-use Filament\Schemas\Components\Actions;
-use Filament\Schemas\Components\Fieldset;
+use Filament\Schemas\Components\Group;
+use Filament\Schemas\Components\Text;
+use Filament\Schemas\Schema;
+use Filament\Support\Icons\Heroicon;
 use Illuminate\Database\Eloquent\Model;
 use LBCDev\ScheduleCore\Exceptions\InvalidScheduleException;
 use LBCDev\ScheduleCore\ValueObjects\WeeklySchedule;
@@ -46,23 +49,28 @@ class WeeklyScheduleField extends Field
         return WeeklySchedule::fromArray(array_map(DayEditor::forSchedule(...), $state));
     }
 
-    private function day(int $iso): Fieldset
+    private function day(int $iso): Group
     {
         $actions = [];
         foreach (['weekdays' => range(1, 5), 'weekend' => [6, 7], 'all' => range(1, 7)] as $group => $days) {
             $actions[] = Action::make("copy_{$iso}_{$group}")
                 ->label(__("filament-opening-hours::messages.copy.{$group}"))
-                ->link()
                 ->action(fn () => $this->copyDay($iso, $days));
         }
 
-        return Fieldset::make(__("filament-opening-hours::messages.days.{$iso}"))
+        $day = __("filament-opening-hours::messages.days.{$iso}");
+
+        return Group::make()
             ->statePath((string) $iso)
-            ->columns(1)
-            ->schema([
+            ->schema(Schema::make()->inline()->extraAttributes(['style' => 'gap: .5rem'])->components([
+                Text::make(__("filament-opening-hours::messages.short_days.{$iso}"))
+                    ->extraAttributes(['style' => 'display: inline-block; width: 2.5rem', 'title' => $day]),
                 ...DayEditor::fields(),
-                Actions::make($actions),
-            ]);
+                ActionGroup::make($actions)
+                    ->label(__('filament-opening-hours::messages.copy_day', ['day' => $day]))
+                    ->icon(Heroicon::EllipsisVertical)
+                    ->iconButton(),
+            ]));
     }
 
     private function copyDay(int $from, array $days): void

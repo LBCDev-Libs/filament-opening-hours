@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace LBCDev\FilamentOpeningHours\Tests;
 
 use Illuminate\Support\Carbon;
+use Illuminate\Support\Str;
 use LBCDev\FilamentOpeningHours\Tables\Columns\OpenNowColumn;
 use LBCDev\ScheduleCore\ValueObjects\DaySchedule;
 use LBCDev\ScheduleCore\ValueObjects\ScheduleException;
@@ -13,6 +14,27 @@ use Livewire\Livewire;
 
 class OpeningHoursTest extends TestCase
 {
+    public function test_section_defaults_to_collapsed_only_with_hours_and_allows_overrides(): void
+    {
+        $create = Livewire::test(VenueForm::class);
+        $this->assertFalse($create->instance()->form->getComponents()[0]->isCollapsed());
+
+        $venue = Venue::create();
+        $section = Livewire::test(VenueForm::class, ['venue' => $venue])->instance()->form->getComponents()[0];
+        $this->assertFalse($section->isCollapsed());
+        $this->assertNull($section->getDescription());
+
+        $venue->setWeeklySchedule(new WeeklySchedule([1 => DaySchedule::allDay()]));
+        $section = Livewire::test(VenueForm::class, ['venue' => $venue])->instance()->form->getComponents()[0];
+        $this->assertTrue($section->isCollapsed());
+        $this->assertSame($venue->openingHoursSummary(), $section->getDescription());
+
+        $open = Livewire::test(VenueForm::class, ['venue' => $venue, 'collapsed' => false]);
+        $this->assertFalse($open->instance()->form->getComponents()[0]->isCollapsed());
+        $closed = Livewire::test(VenueForm::class, ['collapsed' => true]);
+        $this->assertTrue($closed->instance()->form->getComponents()[0]->isCollapsed());
+    }
+
     public function test_create_saves_relationships_after_inserting_the_owner(): void
     {
         Livewire::test(VenueForm::class)
@@ -45,6 +67,9 @@ class OpeningHoursTest extends TestCase
         Livewire::test(VenueForm::class, ['venue' => $venue])
             ->assertSet('data.weekly_schedule.1.ranges', [['10:00', '00:00']])
             ->assertSet('data.weekly_schedule.6.type', 'all_day')
+            ->assertSee('Lun')
+            ->assertSee('24 h')
+            ->assertSee('Copiar a laborables')
             ->call('mountAction', 'copy_1_weekdays', [], ['schemaComponent' => 'form.weekly_schedule.1'])
             ->assertSet('data.weekly_schedule.5.ranges', [['10:00', '00:00']])
             ->assertSet('data.weekly_schedule.6.type', 'all_day')
@@ -67,6 +92,7 @@ class OpeningHoursTest extends TestCase
             ->call('mountAction', 'add', [], ['schemaComponent' => 'form.weekly_schedule.1.ranges']);
 
         $key = array_key_first($form->get('data.weekly_schedule.1.ranges'));
+        $this->assertTrue(Str::isUuid($key));
         $form->set("data.weekly_schedule.1.ranges.{$key}.0", '08:00')
             ->set("data.weekly_schedule.1.ranges.{$key}.1", '12:00')
             ->call('mountAction', 'copy_1_weekdays', [], ['schemaComponent' => 'form.weekly_schedule.1'])
@@ -78,6 +104,20 @@ class OpeningHoursTest extends TestCase
         $week = Venue::sole()->weeklySchedule();
         $this->assertTrue($week->day(1)->isClosed());
         $this->assertEquals(DaySchedule::custom(['08:00-12:00']), $week->day(2));
+    }
+
+    public function test_deleting_a_range_keeps_the_other_item_key(): void
+    {
+        $context = ['schemaComponent' => 'form.weekly_schedule.1.ranges'];
+        $form = Livewire::test(VenueForm::class)
+            ->set('data.weekly_schedule.1.type', 'custom')
+            ->call('mountAction', 'add', [], $context)
+            ->call('mountAction', 'add', [], $context);
+
+        [$first, $second] = array_keys($form->get('data.weekly_schedule.1.ranges'));
+        $form->call('mountAction', 'delete', ['item' => $first], $context);
+
+        $this->assertSame([$second], array_keys($form->get('data.weekly_schedule.1.ranges')));
     }
 
     public function test_overlap_is_translated_and_prevents_writes(): void

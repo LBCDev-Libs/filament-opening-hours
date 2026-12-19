@@ -20,14 +20,23 @@ class OpeningExceptionsField extends Repeater
         parent::setUp();
 
         $this->label(__('filament-opening-hours::messages.exceptions'))
+            ->view('filament-opening-hours::compact-repeater', ['inlineItems' => false])
             ->dehydrated(false)
             ->defaultItems(0)
             ->reorderable(false)
             ->addActionLabel(__('filament-opening-hours::messages.add_exception'))
             ->schema([
-                DatePicker::make('date')->label(__('filament-opening-hours::messages.date'))->native()->required(),
+                DatePicker::make('date')
+                    ->label(__('filament-opening-hours::messages.date'))
+                    ->hiddenLabel()
+                    ->native()
+                    ->required(),
                 ...DayEditor::fields(),
-                TextInput::make('reason')->label(__('filament-opening-hours::messages.reason'))->string(),
+                TextInput::make('reason')
+                    ->label(__('filament-opening-hours::messages.reason'))
+                    ->hiddenLabel()
+                    ->placeholder(__('filament-opening-hours::messages.reason'))
+                    ->string(),
             ])
             ->rules(['present', 'array'])
             ->rule(DayEditor::rule(self::parseRows(...)))
