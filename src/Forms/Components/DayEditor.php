@@ -46,6 +46,7 @@ final class DayEditor
                 ->label(__('filament-opening-hours::messages.ranges'))
                 ->hiddenLabel()
                 ->grow()
+                ->live(onBlur: true)
                 ->visible(static fn (Get $get): bool => $get('type') === 'custom')
                 ->defaultItems(0)
                 ->reorderable(false)
@@ -56,13 +57,13 @@ final class DayEditor
                     TimePicker::make('0')
                         ->label(__('filament-opening-hours::messages.from'))
                         ->hiddenLabel()
-                        ->native()->seconds(false)->format('H:i')->required(),
+                        ->live(onBlur: true)->native()->seconds(false)->format('H:i')->required(),
                     TimePicker::make('1')
                         ->label(__('filament-opening-hours::messages.until'))
                         ->hiddenLabel()
                         ->prefix('–')
                         ->extraInputAttributes(['title' => __('filament-opening-hours::messages.midnight')])
-                        ->native()->seconds(false)->format('H:i')->required(),
+                        ->live(onBlur: true)->native()->seconds(false)->format('H:i')->required(),
                 ]),
         ];
     }
