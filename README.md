@@ -6,14 +6,14 @@ Editor semanal, excepciones por fecha y estado de apertura para recursos de Fila
 
 ## Instalación
 
-Cuando se publique la versión 0.1.0, ejecuta en la aplicación que ya usa Filament
+Ejecuta en la aplicación que ya usa Filament
 
 ```bash
-composer require lbcdev/filament-opening-hours:^0.1
+composer require lbcdev/filament-opening-hours
 php artisan migrate
 ```
 
-Si algún paquete de la suite aún no está en Packagist, registra su repositorio VCS en el Composer de la aplicación. Composer solo consulta los repositorios del proyecto raíz. Los repositorios de la suite están en [LBCDev-Libs](https://github.com/LBCDev-Libs). Para probar una copia local sin etiqueta puedes usar un repositorio Composer de tipo `path` y la restricción `@dev`.
+Los paquetes de la suite están en [Packagist](https://packagist.org/packages/lbcdev/) y su código en [LBCDev-Libs](https://github.com/LBCDev-Libs). Para probar una copia local sin etiqueta puedes usar un repositorio Composer de tipo `path` y la restricción `@dev`.
 
 Laravel descubre los proveedores automáticamente. Las migraciones pertenecen a `laravel-opening-hours`. Añade el trait al modelo que será propietario del horario.
 
